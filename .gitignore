@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+.venv/
+venv/
+.env
+
+# caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# editor
+.idea/
+.vscode/
+.DS_Store
+
+# artifacts
+runs/
+out/
+*.parquet
+*.jsonl
+!examples/*.jsonl
+*.log
