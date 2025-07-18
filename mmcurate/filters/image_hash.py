@@ -1,0 +1,68 @@
+"""Image-level dedup via perceptual hashing.
+
+We use pHash by default — it's robust to resizes, jpeg artifacts, and
+mild crops. For each image we compute a 64-bit phash, then any two images
+within `hamming_threshold` bits are considered duplicates.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Iterable
+
+
+def phash_image(path: str | Path) -> int:
+    """Compute 64-bit pHash. Returns an int for easy set-membership."""
+    from PIL import Image
+    import imagehash
+
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        h = imagehash.phash(im, hash_size=8)
+    # imagehash returns an ImageHash; convert the underlying array to an int
+    bits = 0
+    for b in h.hash.flatten().tolist():
+        bits = (bits << 1) | int(bool(b))
+    return bits
+
+
+def hamming(a: int, b: int) -> int:
+    return bin(a ^ b).count("1")
+
+
+class ImageDedupFilter:
+    """Drops samples whose primary image is a near-duplicate of one seen earlier.
+
+    Keeps the FIRST occurrence. For multi-image samples we hash only the
+    first image — this is a deliberate approximation; deduping the full
+    tuple is much slower and rarely catches anything extra in practice.
+    """
+
+    name = "image_dedup"
+
+    def __init__(self, hamming_threshold: int = 4):
+        self.hamming_threshold = hamming_threshold
+        self._seen: set[int] = set()
+        self._dropped = 0
+
+    def __call__(self, row: dict) -> bool:
+        imgs = row.get("images", [])
+        if not imgs:
+            return True
+        try:
+            h = phash_image(imgs[0])
+        except Exception:
+            return True  # unreadable image -> let another filter catch it
+        if h in self._seen:
+            self._dropped += 1
+            return False
+        if self.hamming_threshold > 0:
+            for s in self._seen:
+                if hamming(h, s) <= self.hamming_threshold:
+                    self._dropped += 1
+                    return False
+        self._seen.add(h)
+        return True
+
+    @property
+    def stats(self) -> dict:
+        return {"dropped": self._dropped, "seen": len(self._seen)}
