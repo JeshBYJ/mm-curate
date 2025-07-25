@@ -9,6 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
+from .base import register
+
 
 def phash_image(path: str | Path) -> int:
     """Compute 64-bit pHash. Returns an int for easy set-membership."""
@@ -29,6 +31,7 @@ def hamming(a: int, b: int) -> int:
     return bin(a ^ b).count("1")
 
 
+@register("image_dedup")
 class ImageDedupFilter:
     """Drops samples whose primary image is a near-duplicate of one seen earlier.
 
@@ -36,8 +39,6 @@ class ImageDedupFilter:
     first image — this is a deliberate approximation; deduping the full
     tuple is much slower and rarely catches anything extra in practice.
     """
-
-    name = "image_dedup"
 
     def __init__(self, hamming_threshold: int = 4):
         self.hamming_threshold = hamming_threshold
