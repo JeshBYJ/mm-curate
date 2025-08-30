@@ -42,26 +42,34 @@ class ImageDedupFilter:
 
     def __init__(self, hamming_threshold: int = 4):
         self.hamming_threshold = hamming_threshold
-        self._seen: set[int] = set()
+        self._seen: set[tuple[int, ...]] = set()
         self._dropped = 0
 
     def __call__(self, row: dict) -> bool:
         imgs = row.get("images", [])
         if not imgs:
             return True
-        try:
-            h = phash_image(imgs[0])
-        except Exception:
-            return True  # unreadable image -> let another filter catch it
-        if h in self._seen:
+
+        # multi-image samples (LLaVA-NeXT, Mantis, etc): dedup by the full
+        # tuple of phashes. Cost is linear in the number of images and
+        # catches the common case of "same deck of photos, different order".
+        hashes = []
+        for p in imgs:
+            try:
+                hashes.append(phash_image(p))
+            except Exception:
+                return True
+        key = tuple(sorted(hashes))
+
+        if key in self._seen:
             self._dropped += 1
             return False
-        if self.hamming_threshold > 0:
+        if self.hamming_threshold > 0 and len(key) == 1:
             for s in self._seen:
-                if hamming(h, s) <= self.hamming_threshold:
+                if len(s) == 1 and hamming(key[0], s[0]) <= self.hamming_threshold:
                     self._dropped += 1
                     return False
-        self._seen.add(h)
+        self._seen.add(key)
         return True
 
     @property
