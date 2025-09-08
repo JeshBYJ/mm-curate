@@ -1,0 +1,14 @@
+# Default curation chain. Balanced; keeps most of the data.
+filters:
+  - name: image_dedup
+    args:
+      hamming_threshold: 4
+  - name: text_dedup
+    args:
+      hamming_threshold: 3
+      bucket_bits: 16
+  - name: clip_quality
+    args:
+      threshold: 0.20
+      model_name: "ViT-B-32"
+      pretrained: "laion2b_s34b_b79k"

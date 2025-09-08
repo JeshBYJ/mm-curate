@@ -1,0 +1,25 @@
+# Strict curation. Cuts deep. Use when you care more about data quality
+# than sample count -- e.g. for instruction-tuning a small VLM where every
+# bad sample hurts.
+filters:
+  - name: image_dedup
+    args:
+      hamming_threshold: 2          # stricter near-duplicate detection
+  - name: text_dedup
+    args:
+      hamming_threshold: 1          # near-exact only
+      bucket_bits: 20
+  - name: clip_quality
+    args:
+      threshold: 0.28               # raised from 0.20
+      model_name: "ViT-L-14"        # bigger backbone, slower but cleaner
+      pretrained: "laion2b_s32b_b82k"
+  - name: license_check
+    args:
+      deny_patterns:
+        - "shutterstock.com"
+        - "gettyimages.com"
+        - "alamy.com"
+  - name: hallucination_guard
+    args:
+      vocab_path: "data/hallucination_triggers.txt"
