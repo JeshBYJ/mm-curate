@@ -78,7 +78,19 @@ class TextDedupFilter:
         text = _row_text(row).strip()
         if not text:
             return True
-        h = simhash(tokenize(text))
+        toks = tokenize(text)
+        # simhash on <5 tokens is pure noise -- collision rates jump to 30%+
+        # because the weighted bit-sums are too sparse to disambiguate.
+        # Fall back to exact string equality in that regime.
+        if len(toks) < 5:
+            key_short = (hash(text) & ((1 << 64) - 1))
+            if key_short in self._buckets.get(-1, ()):
+                self._dropped += 1
+                return False
+            self._buckets.setdefault(-1, []).append(key_short)
+            self._seen += 1
+            return True
+        h = simhash(toks)
         key = h >> (64 - self.bucket_bits)
         for s in self._buckets.get(key, ()):
             if bin(h ^ s).count("1") <= self.hamming_threshold:
