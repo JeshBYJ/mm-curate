@@ -9,7 +9,7 @@ from omegaconf import OmegaConf
 from . import filters  # noqa: F401  — side-effect: populate registry
 # Import each filter module so @register runs
 from .filters import (  # noqa: F401
-    image_hash, text_dedup, clip_quality, license, nsfw,
+    image_hash, text_dedup, clip_quality, license, nsfw, hallucination,
 )
 from .filters.base import available as available_filters
 from .pipeline import build_pipeline, run_pipeline
