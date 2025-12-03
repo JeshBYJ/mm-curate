@@ -27,6 +27,23 @@ def phash_image(path: str | Path) -> int:
     return bits
 
 
+def phash_images_threaded(paths: list[str | Path], max_workers: int = 8) -> list[int | None]:
+    """Parallel pHash: I/O + JPEG decode dominate, so threads help a lot.
+
+    Returns None for any path that failed to decode.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _one(p):
+        try:
+            return phash_image(p)
+        except Exception:
+            return None
+
+    with ThreadPoolExecutor(max_workers=max_workers) as ex:
+        return list(ex.map(_one, paths))
+
+
 def hamming(a: int, b: int) -> int:
     return bin(a ^ b).count("1")
 
