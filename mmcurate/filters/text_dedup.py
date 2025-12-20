@@ -67,9 +67,20 @@ class TextDedupFilter:
     per bucket without quadratic blowup on large datasets.
     """
 
-    def __init__(self, hamming_threshold: int = 3, bucket_bits: int = 16):
+    def __init__(
+        self,
+        hamming_threshold: int = 3,
+        bucket_bits: int = 16,
+        max_per_bucket: int = 50_000,
+    ):
         self.hamming_threshold = hamming_threshold
         self.bucket_bits = bucket_bits
+        # on 1M+ sample datasets, a single hot bucket can accumulate
+        # hundreds of thousands of hashes, which makes the per-row scan
+        # O(bucket_size). `max_per_bucket` triggers FIFO eviction once a
+        # bucket grows past the limit; dedup quality drops a tiny bit but
+        # memory stays bounded.
+        self.max_per_bucket = max_per_bucket
         self._buckets: dict[int, list[int]] = {}
         self._dropped = 0
         self._seen = 0
@@ -92,11 +103,15 @@ class TextDedupFilter:
             return True
         h = simhash(toks)
         key = h >> (64 - self.bucket_bits)
-        for s in self._buckets.get(key, ()):
+        bucket = self._buckets.setdefault(key, [])
+        for s in bucket:
             if bin(h ^ s).count("1") <= self.hamming_threshold:
                 self._dropped += 1
                 return False
-        self._buckets.setdefault(key, []).append(h)
+        bucket.append(h)
+        if len(bucket) > self.max_per_bucket:
+            # FIFO evict the oldest entry
+            bucket.pop(0)
         self._seen += 1
         return True
 
