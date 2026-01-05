@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Iterable, Iterator
 
 from .filters.base import Filter, build
-from .io.manifest import read_jsonl, write_jsonl
+from .io.manifest import read_manifest, write_manifest
 
 
 @dataclass
@@ -43,7 +43,7 @@ def run_pipeline(input_path: Path, output_path: Path, filters: list[Filter]) -> 
     t0 = time.time()
 
     def _gen():
-        for row in _iter_with_progress(read_jsonl(input_path)):
+        for row in _iter_with_progress(read_manifest(input_path)):
             stats.n_in += 1
             for f in filters:
                 if not f(row):
@@ -53,7 +53,7 @@ def run_pipeline(input_path: Path, output_path: Path, filters: list[Filter]) -> 
                 stats.n_out += 1
                 yield row
 
-    stats.n_out = write_jsonl(output_path, _gen())
+    stats.n_out = write_manifest(output_path, _gen())
     stats.wall_seconds = time.time() - t0
     stats.per_filter = {f.name: f.stats for f in filters}
     return stats
