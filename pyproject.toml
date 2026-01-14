@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mm-curate"
+version = "0.1.0"
+description = "Streaming curation pipeline for multimodal instruction data."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Niaohan" }]
+keywords = ["multimodal", "instruction-tuning", "data-curation", "dedup"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "pillow>=9.0",
+  "imagehash>=4.3",
+  "omegaconf",
+  "pyarrow>=12",
+]
+
+[project.optional-dependencies]
+clip = ["torch>=2.0", "open_clip_torch>=2.24"]
+nsfw = ["nudenet>=3.0"]
+dev  = ["pytest", "ruff", "mypy", "pre-commit"]
+
+[project.scripts]
+mmcurate = "mmcurate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/JeshBYJ/mm-curate"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mmcurate*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B"]
+ignore = ["E501"]

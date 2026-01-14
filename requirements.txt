@@ -1,0 +1,6 @@
+pillow>=9.0
+imagehash>=4.3
+omegaconf
+pyarrow>=12
+# optional — install with extras:
+#   pip install "mm-curate[clip,nsfw]"
