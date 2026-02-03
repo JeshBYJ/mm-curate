@@ -52,6 +52,9 @@ def build_parser():
     pr.add_argument("--output", type=Path, required=True)
     pr.add_argument("--dry-run", action="store_true",
                     help="print the pipeline without touching data")
+    pr.add_argument("--rejection-log", type=Path, default=None,
+                    help="dump up to K rejections per reason to this path")
+    pr.add_argument("--rejection-k", type=int, default=200)
     pr.set_defaults(func=cmd_run)
 
     pf = sub.add_parser("filters", help="List registered filters")
