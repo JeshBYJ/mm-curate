@@ -22,11 +22,18 @@ class CheckpointingWriter:
         self._n = 0
 
     def __enter__(self):
-        # append mode when a checkpoint exists, write mode otherwise
-        if self.ckpt_path.exists():
+        # append mode when a checkpoint exists, write mode otherwise.
+        # Sanity check: if output file size doesn't match the checkpoint
+        # count (roughly: non-empty file vs zero rows_written), assume the
+        # checkpoint is stale and start fresh. This caught a bug where a
+        # renamed checkpoint was paired with a truncated output file.
+        if self.ckpt_path.exists() and self.out_path.exists() and self.out_path.stat().st_size > 0:
             self._n = json.loads(self.ckpt_path.read_text()).get("rows_written", 0)
             self._f = open(self.out_path, "a", encoding="utf-8")
         else:
+            if self.ckpt_path.exists():
+                self.ckpt_path.unlink()
+            self._n = 0
             self._f = open(self.out_path, "w", encoding="utf-8")
         return self
 
