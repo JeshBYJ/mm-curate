@@ -56,7 +56,10 @@ class CLIPQualityFilter:
 
         self._lazy_init()
         with Image.open(image_path) as im:
-            im = im.convert("RGB")
+            # Grayscale and mode-P images need explicit conversion; open_clip
+            # preprocess assumes 3-channel RGB and silently produces NaNs
+            # otherwise.
+            im = im.convert("RGB") if im.mode != "RGB" else im
             img_in = self._preprocess(im).unsqueeze(0).to(self._device)
         tok = self._tokenizer([text[:256]]).to(self._device)
         with torch.no_grad():
