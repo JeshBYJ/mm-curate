@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-clip = ["torch>=2.0", "open_clip_torch>=2.24"]
+clip = ["torch>=2.3", "open_clip_torch>=2.30"]
 nsfw = ["nudenet>=3.0"]
 dev  = ["pytest", "ruff", "mypy", "pre-commit"]
 
