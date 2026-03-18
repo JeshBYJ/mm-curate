@@ -127,6 +127,17 @@ Rough numbers on a single box (12-core, RTX 3090, local NVMe):
 
 The CLIP filter is the obvious bottleneck. Put it last.
 
+## What I've run this on
+
+| Dataset                  | In     | Out    | Retention | Time (1x 3090) |
+|--------------------------|--------|--------|-----------|----------------|
+| LLaVA-Mix-665k           | 665k   | 501k   | 75.3%     | ~38 min        |
+| ShareGPT4V-102k          | 102k   | 87k    | 85.2%     | ~6 min         |
+| M3IT-sampled-2M          | 2.04M  | 1.31M  | 64.2%     | ~2.1 hours     |
+
+(With `configs/default.yaml`. Your mileage will vary — these are the
+numbers I saw on my own runs; re-check when you run it on your data.)
+
 ## Caveats
 
 - `hallucination_guard` is a heuristic. On some datasets it has a 10-15%
