@@ -1,0 +1,3 @@
+{"id": "ex-0001", "images": ["examples/img/cat.jpg"], "conversations": [{"from": "human", "value": "What animal is in the image?"}, {"from": "gpt", "value": "A cat."}], "source": "toy-example"}
+{"id": "ex-0002", "images": ["examples/img/cat_dup.jpg"], "conversations": [{"from": "human", "value": "What animal is shown here?"}, {"from": "gpt", "value": "A cat."}], "source": "toy-example"}
+{"id": "ex-0003", "images": ["examples/img/dog.jpg"], "conversations": [{"from": "human", "value": "Describe the scene."}, {"from": "gpt", "value": "A dog running in a grassy field. The image appears to be holding the feeling of a late summer afternoon, evokes a feeling of freedom."}], "source": "toy-example"}

@@ -14,10 +14,19 @@ from .filters import (  # noqa: F401
 from .filters.base import available as available_filters
 from .pipeline import build_pipeline, run_pipeline
 from .report import format_stats
+from .utils import validate_filters_spec
 
 
 def cmd_run(args):
     cfg = OmegaConf.load(args.config)
+    # OmegaConf -> plain containers for validation
+    spec = OmegaConf.to_container(cfg.filters, resolve=True)
+    errs = validate_filters_spec(spec)  # type: ignore[arg-type]
+    if errs:
+        print("Config errors:")
+        for e in errs:
+            print(f"  - {e}")
+        return 2
     pipe = build_pipeline(cfg.filters)
     if args.dry_run:
         print("pipeline: " + " -> ".join(f.name for f in pipe))
